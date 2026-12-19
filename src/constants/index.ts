@@ -111,7 +111,6 @@ export function parseTimeRange(
   return isTimeRange(value) ? value : fallback;
 }
 
-export const HOMEPAGE_BLOCK_ROWS = 5;
 export const BLOCKS_PAGE_LIMIT = 100;
 export const BLOCKS_PAGE_SIZE = 20;
 

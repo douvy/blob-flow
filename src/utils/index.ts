@@ -128,6 +128,16 @@ export function getAttributionImageSrc(name: string): string | null {
 }
 
 /**
+ * Brand color sampled from the entity's logo at icon sync time, already
+ * lightened to read on the dark chart surface (see scripts/iconColor.mjs).
+ * Null for entities with no logo, or a logo with no color (black, white,
+ * gray), which callers color from the series palette instead.
+ */
+export function getAttributionBrandColor(name: string): string | null {
+  return lookupEntityIcon(name)?.color ?? null;
+}
+
+/**
  * Should this entity's badge get a light disc behind the artwork?
  *
  * Only dark logos drawn on a transparent field qualify: there the backdrop

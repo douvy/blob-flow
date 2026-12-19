@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { ArrowLeft } from 'lucide-react';
-import UsersLeaderboard from '@/components/UsersLeaderboard';
+import NetworkUsageBoard from '@/components/NetworkUsageBoard';
 import Link from '@/components/NetworkLink';
 import { usersMetadata } from '@/lib/pageMetadata';
 
@@ -18,13 +18,15 @@ export default function UsersPage() {
       </Link>
 
       <section>
-        <h1 className="text-3xl font-windsor-bold text-white mb-2">Top Blob Users</h1>
+        <h1 className="text-3xl font-windsor-bold text-white mb-2">
+          Who&apos;s Paying for Blobspace
+        </h1>
         <p className="text-sm text-bodyText mb-6">
-          Rollups and other senders ranked by blobs posted over the selected window, with
-          their share of blobspace, total spend, and latest activity. Click any row for
-          that entity&apos;s addresses and full history.
+          Rollups and other senders ranked by what they paid for blobs over the selected
+          window, with their share of spend, what a blob cost them on average, and how that
+          compares with the average blob. Click a network for its addresses and full history.
         </p>
-        <UsersLeaderboard />
+        <NetworkUsageBoard />
       </section>
     </div>
   );

@@ -155,7 +155,7 @@ export default function EntityDetail({ slug }: { slug: string }) {
         className="text-blue hover:underline text-sm mb-6 inline-flex items-center gap-2"
       >
         <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-        Back to Top Blob Users
+        Back to Who&apos;s Paying for Blobspace
       </Link>
 
       <DataStateWrapper isLoading={isLoading} error={error} loadingComponent={loadingComponent}>
