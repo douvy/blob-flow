@@ -199,10 +199,10 @@ export function mempoolMetadata(network?: string): Metadata {
 }
 
 export function usersMetadata(network?: string): Metadata {
-  const title = `Top Blob Users${networkTitleSuffix(network)}`;
+  const title = `Who's Paying for Blobspace${networkTitleSuffix(network)}`;
   const description =
-    'Leaderboard of Ethereum blob users: rollups and other senders ranked by blobs posted, ' +
-    'share of blobspace, and total spend, from the last hour to all time.';
+    'Ethereum blob spend by network: rollups and other senders ranked by what they paid, ' +
+    'their share of spend, and their average cost per blob, from the last hour to all time.';
   return {
     title,
     description,

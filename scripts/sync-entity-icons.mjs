@@ -16,6 +16,9 @@
  * changes brand colors upstream keeps its old classification until the next
  * npm run sync-icons.
  *
+ * Each icon's brand color is sampled the same way (see iconColor.mjs), so
+ * charts that stack many networks can color each one by its brand.
+ *
  * Overrides, mainly for testing against a local blob-list checkout:
  *   --icons-json <path|url>     icons.json artifact
  *   --entities-json <path|url>  entities.json artifact
@@ -25,6 +28,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { extractBrandColor } from './iconColor.mjs';
 import { classifyIconBytes } from './iconLegibility.mjs';
 
 const REPO = 'tirante-dev/blob-list';
@@ -98,11 +102,13 @@ async function main() {
     // because the registry gains entities regularly and a new dark logo
     // would otherwise ship invisible.
     const legibility = await classifyIconBytes(bytes, fileName);
+    const color = await extractBrandColor(bytes, fileName);
     mapEntries.push([
       entity.name.toLowerCase(),
       `/images/entities/${fileName}`,
       settlement,
       legibility,
+      color,
     ]);
   }
 
@@ -115,11 +121,12 @@ async function main() {
   }
 
   mapEntries.sort(([a], [b]) => a.localeCompare(b));
-  const lines = mapEntries.map(([key, file, settlement, legibility]) => {
+  const lines = mapEntries.map(([key, file, settlement, legibility, color]) => {
     const fields = [
       `src: '${file}'`,
       `settlement: '${settlement}'`,
       ...(legibility.needsLightBackdrop ? ['needsLightBackdrop: true'] : []),
+      ...(color ? [`color: '${color}'`] : []),
     ];
     return `  '${key}': { ${fields.join(', ')} },`;
   });
@@ -139,6 +146,12 @@ async function main() {
       `   * scripts/iconLegibility.mjs; omitted when false.\n` +
       `   */\n` +
       `  needsLightBackdrop?: boolean;\n` +
+      `  /**\n` +
+      `   * Dominant brand color of the logo, lightened to read on the dark\n` +
+      `   * chart surface. Sampled at sync time by scripts/iconColor.mjs;\n` +
+      `   * omitted for logos with no color to give (black, white, gray).\n` +
+      `   */\n` +
+      `  color?: string;\n` +
       `}\n\n` +
       `/** Lowercased blob-list entity name to bundled icon. */\n` +
       `export const ENTITY_ICONS: Record<string, EntityIcon> = {\n${lines.join('\n')}\n};\n`
@@ -152,6 +165,11 @@ async function main() {
   console.log(
     `Dark logos needing a light backdrop: ` +
       `${backdropped.map(([key]) => key).join(', ') || 'none'}.`
+  );
+  const uncolored = mapEntries.filter(([, , , , color]) => !color);
+  console.log(
+    `Logos with no brand color (palette fallback): ` +
+      `${uncolored.map(([key]) => key).join(', ') || 'none'}.`
   );
 }
 

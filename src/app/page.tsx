@@ -5,7 +5,7 @@ import DeepLinkedTimeRange from '@/components/DeepLinkedTimeRange';
 import LiveMetrics from '@/components/LiveMetrics';
 import RelatableStats from '@/components/RelatableStats';
 import MetricsCharts from '@/components/MetricsCharts';
-import RecentBlocksPanel from '@/components/RecentBlocksPanel';
+import BlobStream from '@/components/BlobStream';
 import TopUsersTable from '@/components/TopUsersTable';
 import MempoolSummary from '@/components/MempoolSummary';
 import FlippeningSummary from '@/components/FlippeningSummary';
@@ -47,9 +47,14 @@ export default function Home() {
       <div className="border-t border-frameLine" />
 
       <div className="container mx-auto px-4 py-12 max-w-7xl">
+        <BlobStream />
+      </div>
+
+      <div className="border-t border-frameLine" />
+
+      <div className="container mx-auto px-4 py-12 max-w-7xl">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
           <div className="space-y-8">
-            <RecentBlocksPanel />
             <MempoolSummary />
             <FlippeningSummary />
             <TopUsersTable />
