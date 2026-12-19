@@ -33,6 +33,9 @@ const CELL_PX = 16;
 const GAP_PX = 2;
 const PITCH_PX = CELL_PX + GAP_PX;
 
+/** Logo on the top cell of each batch, in px. */
+const LOGO_PX = 14;
+
 /** Height of the per-block fee step line above the columns, in px. */
 const FEE_STRIP_PX = 52;
 
@@ -174,10 +177,22 @@ function TxStack({
     >
       {tx.attributed && (
         // Sized to nearly fill the batch's top cell, so the logo reads as the
-        // label for the whole stack beneath it. The dark ring separates a logo
-        // from a batch drawn in its own brand color (Base blue on Base blue).
-        <span className="pointer-events-none absolute left-1/2 top-px -translate-x-1/2 rounded-full ring-1 ring-black/60">
-          <AttributionBadge user={tx.name} sizeClass="h-3.5 w-3.5" px={28} showTestnetLabel={false} />
+        // label for the whole stack beneath it. The wrapper is a flex box of
+        // exactly the logo's size: as an inline box it would take a text
+        // line's height and float the logo off center. The dark ring sits on
+        // the badge itself and separates a logo from a batch drawn in its own
+        // brand color (Base blue on Base blue).
+        <span
+          className="pointer-events-none absolute left-1/2 flex -translate-x-1/2 items-center justify-center"
+          style={{ top: (CELL_PX - LOGO_PX) / 2, width: LOGO_PX, height: LOGO_PX }}
+        >
+          <AttributionBadge
+            user={tx.name}
+            sizeClass="h-full w-full"
+            className="h-full w-full rounded-full ring-1 ring-black/70"
+            px={LOGO_PX * 2}
+            showTestnetLabel={false}
+          />
         </span>
       )}
     </Link>
