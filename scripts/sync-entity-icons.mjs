@@ -32,7 +32,12 @@ import { extractBrandColor } from './iconColor.mjs';
 import { classifyIconBytes } from './iconLegibility.mjs';
 
 const REPO = 'tirante-dev/blob-list';
-const FALLBACK_IPFS_GATEWAYS = ['https://ipfs.io/ipfs/', 'https://dweb.link/ipfs/'];
+// ipfs.io and dweb.link moved to service-worker-only delivery and answer
+// plain HTTP fetches with a permanent 429, so they are not listed here.
+const FALLBACK_IPFS_GATEWAYS = [
+  'https://ipfs.filebase.io/ipfs/',
+  'https://gateway.pinata.cloud/ipfs/',
+];
 const FETCH_TIMEOUT_MS = 30_000;
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
