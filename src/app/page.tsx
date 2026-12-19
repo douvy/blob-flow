@@ -52,19 +52,23 @@ export default function Home() {
 
       <div className="border-t border-frameLine" />
 
-      <div className="container mx-auto px-4 py-12 max-w-7xl">
+      {/* Rows pair blocks of similar height so neither column runs on
+          alone: the strips, then the users table beside the explainer, then
+          the charts across the full width. */}
+      <div className="container mx-auto px-4 py-12 max-w-7xl space-y-8">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
-          <div className="space-y-8">
-            <MempoolSummary />
-            <FlippeningSummary />
-            <TopUsersTable />
-            <section>
-              <h2 className="text-2xl font-windsor-bold text-white mb-4">What are blobs?</h2>
-              <ExplainerSection />
-            </section>
-          </div>
-          <MetricsCharts />
+          <MempoolSummary />
+          <FlippeningSummary />
         </div>
+        {/* Stretched so the explainer card ends level with the users table. */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          <TopUsersTable />
+          <section className="flex flex-col">
+            <h2 className="text-2xl font-windsor-bold text-white mb-4">What are blobs?</h2>
+            <ExplainerSection className="flex-1" />
+          </section>
+        </div>
+        <MetricsCharts />
       </div>
 
       <div className="border-t border-frameLine" />

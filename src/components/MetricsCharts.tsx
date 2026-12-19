@@ -14,18 +14,29 @@ import type { ChartDataset } from '../types';
 // duplicate graph. Its enlarged view stays reachable at /charts/base-fee.
 const DATA_TRENDS_VIEWS = CHART_VIEWS.filter((view) => view.id !== 'base-fee');
 
+const CHART_GRID_CLASS = 'grid grid-cols-1 gap-6 lg:grid-cols-2';
+
+// With an odd number of cards the last one spans both columns, so the grid
+// never ends on a hole.
+function spanClass(index: number): string {
+  const isOddLast = DATA_TRENDS_VIEWS.length % 2 === 1 && index === DATA_TRENDS_VIEWS.length - 1;
+  return isOddLast ? 'lg:col-span-2' : '';
+}
+
 function DashboardChartCard({
   view,
   chartData,
+  className = '',
 }: {
   view: ChartView;
   chartData: ChartDataset;
+  className?: string;
 }) {
   const captureRef = useRef<HTMLDivElement>(null);
   const title = view.getTitle(chartData);
 
   return (
-    <div className={CHART_CARD_CLASS}>
+    <div className={`${CHART_CARD_CLASS} ${className}`}>
       <div className="flex items-start justify-between gap-3 mb-4">
         <h3 className="text-md font-medium text-white">{title}</h3>
         <div className="flex flex-none items-center gap-2">
@@ -57,9 +68,9 @@ export default function MetricsCharts() {
   const { chartData, isLoading, error } = useChartData();
 
   const loadingComponent = (
-    <div className="flex flex-col space-y-6">
-      {DATA_TRENDS_VIEWS.map((view) => (
-        <div key={view.id} className="bg-[#14161a] rounded-lg p-3 border border-divider">
+    <div className={CHART_GRID_CLASS}>
+      {DATA_TRENDS_VIEWS.map((view, index) => (
+        <div key={view.id} className={`bg-[#14161a] rounded-lg p-3 border border-divider ${spanClass(index)}`}>
           <div className="h-5 bg-[#26282e] rounded w-1/2 mb-3 animate-pulse" />
           <div className="h-56 bg-[#26282e] rounded animate-pulse" />
         </div>
@@ -72,13 +83,18 @@ export default function MetricsCharts() {
       <h2 className="text-2xl font-windsor-bold text-white mb-4">Data Trends</h2>
       <DataStateWrapper isLoading={isLoading} error={error} loadingComponent={loadingComponent}>
         {chartData && (
-          <div className="flex flex-col space-y-6">
-            {DATA_TRENDS_VIEWS.map((view) => (
-              <DashboardChartCard key={view.id} view={view} chartData={chartData} />
+          <div className={CHART_GRID_CLASS}>
+            {DATA_TRENDS_VIEWS.map((view, index) => (
+              <DashboardChartCard
+                key={view.id}
+                view={view}
+                chartData={chartData}
+                className={spanClass(index)}
+              />
             ))}
 
             {/* Data coverage note */}
-            <p className="text-xs text-[#6e7687] text-center">
+            <p className="text-xs text-[#6e7687] text-center lg:col-span-2">
               {chartData.coverageLabel}
             </p>
           </div>

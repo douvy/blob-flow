@@ -2,9 +2,9 @@
 
 import React from 'react';
 
-export default function ExplainerSection() {
+export default function ExplainerSection({ className = '' }: { className?: string }) {
   return (
-    <section className="bg-[#14161a] rounded-lg p-6 border border-divider">
+    <section className={`bg-[#14161a] rounded-lg p-6 border border-divider ${className}`}>
       
       <div className="prose prose-invert max-w-none">
         <p className="text-[#b8bdc7]">
