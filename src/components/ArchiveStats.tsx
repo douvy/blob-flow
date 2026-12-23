@@ -10,9 +10,9 @@ import { BLOB_ARCHIVE_FIRST_SLOT, DEFAULT_NETWORK } from '../constants';
 import { blobCountToBytes, formatDataVolume, formatNumber } from '../utils';
 
 const STATUS_DISPLAY: Record<RawBlobAvailability, { label: string; dot: string }> = {
-  available: { label: 'Up to date', dot: 'bg-green' },
-  pending: { label: 'Behind', dot: 'bg-yellow-400' },
-  missing: { label: 'Behind', dot: 'bg-yellow-400' },
+  available: { label: 'Available', dot: 'bg-green' },
+  pending: { label: 'Delayed', dot: 'bg-yellow-400' },
+  missing: { label: 'Missing', dot: 'bg-red' },
   error: { label: 'Unreachable', dot: 'bg-red' },
 };
 
@@ -30,8 +30,8 @@ export default function ArchiveStats() {
   return (
     <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
       <StatCard
-        label="Status"
-        title="Checked by asking the archive for a blob from about ten minutes ago"
+        label="Recent blobs"
+        title="Whether the archive has a mainnet blob from about ten minutes ago, checked every minute"
         value={
           status ? (
             <span className="flex items-center gap-2">
@@ -51,12 +51,12 @@ export default function ArchiveStats() {
         title={`Slot ${formatNumber(BLOB_ARCHIVE_FIRST_SLOT)}, the Dencun fork`}
       />
       <StatCard
-        label="Mainnet blobs"
+        label="Mainnet blobs onchain"
         value={blobs ? formatNumber(blobs) : '-'}
-        title="Confirmed blobs since Dencun, as counted by our indexer"
+        title="Confirmed blobs since Dencun, as counted by our indexer rather than the archive"
       />
       <StatCard
-        label="Raw data"
+        label="Onchain blob data"
         value={blobs ? formatDataVolume(blobCountToBytes(blobs)) : '-'}
         title="128 KiB per blob, before any compression"
       />

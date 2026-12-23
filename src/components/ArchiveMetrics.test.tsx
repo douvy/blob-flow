@@ -34,6 +34,8 @@ describe('ArchiveHealth', () => {
     expect(screen.getByText('3 slots (36 sec)')).toBeInTheDocument();
     expect(screen.getByText('99.99%')).toBeInTheDocument();
     expect(screen.getByText('99.94%')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Server downtime per day' })).toBeInTheDocument();
+    expect(screen.getByRole('list', { name: 'Legend' })).toHaveTextContent('5 min or more down');
     expect(screen.getByRole('button', { name: 'Jan 1: No history' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Jan 2: Down 9 min' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Jan 3: No downtime' })).toBeInTheDocument();

@@ -42,15 +42,15 @@ describe('ArchiveStats', () => {
     vi.mocked(checkRawBlobAvailability).mockResolvedValue('available');
     renderStats();
 
-    expect(await screen.findByText('Up to date')).toBeInTheDocument();
+    expect(await screen.findByText('Available')).toBeInTheDocument();
     expect(await screen.findByText('27,000,000')).toBeInTheDocument();
     expect(api.getBlockByNumber).toHaveBeenCalledWith(50, 'mainnet');
     expect(checkRawBlobAvailability).toHaveBeenCalledWith(123, HASH, 'mainnet');
   });
 
   it.each([
-    ['pending', 'Behind'],
-    ['missing', 'Behind'],
+    ['pending', 'Delayed'],
+    ['missing', 'Missing'],
     ['error', 'Unreachable'],
   ] as const)('shows a %s probe as %s', async (availability, label) => {
     vi.mocked(checkRawBlobAvailability).mockResolvedValue(availability);

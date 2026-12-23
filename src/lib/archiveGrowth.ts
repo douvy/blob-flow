@@ -2,7 +2,7 @@ import { SERIES_CATEGORY_NEUTRALS } from '@/constants/chartTheme';
 import type { BackendAttributionUsageChartResponse } from '@/types';
 import { blobCountToBytes } from '@/utils';
 
-/** 'total' plots everything archived so far; 'daily' plots the amount added per day. */
+/** 'total' plots everything posted so far; 'daily' plots the amount added per day. */
 export type ArchiveGrowthMode = 'total' | 'daily';
 
 /** Networks drawn as their own band. Everything else is folded into Other. */

@@ -40,6 +40,13 @@ function dayClass({ downSeconds }: ArchiveDayUptime): string {
   return downSeconds < OUTAGE_SECONDS ? 'h-6 bg-yellow-400' : 'h-4 bg-red';
 }
 
+const LEGEND = [
+  { label: 'No downtime', color: 'bg-green' },
+  { label: 'Under 5 min down', color: 'bg-yellow-400' },
+  { label: '5 min or more down', color: 'bg-red' },
+  { label: 'No history', color: 'bg-[#2a2f37]' },
+];
+
 /** How current the archive is, and how reliably it has been up. */
 export default function ArchiveHealth() {
   const { data, isLoading } = useArchiveMetrics();
@@ -72,6 +79,7 @@ export default function ArchiveHealth() {
       </div>
       {uptime && (
         <div className={CHART_CARD_CLASS}>
+          <h3 className="mb-3 text-sm text-white">Server downtime per day</h3>
           <ul className="flex h-8 items-end gap-0.5" aria-label="Downtime per day">
             {uptime.days.map((day) => {
               const label = `${DAY_FORMAT.format(new Date(day.date))}: ${describeDay(day)}`;
@@ -97,6 +105,14 @@ export default function ArchiveHealth() {
             <span>{DAY_FORMAT.format(new Date(uptime.days[0].date))}</span>
             <span>Today</span>
           </div>
+          <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-[#b8bdc7]" aria-label="Legend">
+            {LEGEND.map(({ label, color }) => (
+              <li key={label} className="flex items-center gap-1.5">
+                <span className={`h-2 w-2 rounded-sm ${color}`} aria-hidden="true" />
+                {label}
+              </li>
+            ))}
+          </ul>
         </div>
       )}
     </div>
