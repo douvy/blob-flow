@@ -1,33 +1,9 @@
-import { archiveSyncedTo, dailyDowntime, parseCloudflareUsage, type CloudflareGroup } from './archiveMetrics';
+import { dailyDowntime, parseCloudflareUsage, type CloudflareGroup } from './archiveMetrics';
 
 const NOW = Date.parse('2026-01-31T12:00:00Z');
 const event = (type: string, timestamp: string) => ({ type, timestamp });
 const byDate = (events: { type: string; timestamp: string }[]) =>
   Object.fromEntries(dailyDowntime(events, NOW).map((day) => [day.date, day.downSeconds]));
-
-describe('archiveSyncedTo', () => {
-  const all = { name: 'all', synced_to: 100 };
-
-  it('uses the head itself when it is listed', () => {
-    const window = { name: 'unfinalized', synced_to: 150, window_start: 90 };
-    expect(archiveSyncedTo([all, window], 'all')).toBe(100);
-  });
-
-  it('extends a live view through a window that joins the finalized slots', () => {
-    const window = { name: 'unfinalized', synced_to: 150, window_start: 101 };
-    expect(archiveSyncedTo([all, window], 'live')).toBe(150);
-  });
-
-  it('ignores a window with a gap before it', () => {
-    const window = { name: 'unfinalized', synced_to: 150, window_start: 102 };
-    expect(archiveSyncedTo([all, window], 'live')).toBe(100);
-  });
-
-  it('is null when nothing is synced', () => {
-    expect(archiveSyncedTo([{ name: 'all', synced_to: null }], 'live')).toBeNull();
-    expect(archiveSyncedTo([], 'live')).toBeNull();
-  });
-});
 
 describe('dailyDowntime', () => {
   it('splits an outage across midnight', () => {

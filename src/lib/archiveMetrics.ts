@@ -16,46 +16,10 @@ export interface GatusEvent {
   timestamp: string;
 }
 
-/** The fields used from an entry in the follower's list of heads. */
-export interface ArchiveHead {
-  name: string;
-  synced_to: number | null;
-  /** First slot covered. Only set on the bounded head of unfinalized slots. */
-  window_start?: number;
-}
-
 export interface CloudflareGroup {
   count: number;
   sum: { edgeResponseBytes: number };
   dimensions: { cacheStatus: string };
-}
-
-/**
- * The newest slot served under a head name, or null when nothing is synced.
- *
- * A name missing from the list is a live view, which the follower assembles
- * from a finalized head plus a window of unfinalized slots. The window only
- * counts when it joins up with the finalized slots: across a gap, the follower
- * answers that the slots between are not archived yet.
- */
-export function archiveSyncedTo(heads: ArchiveHead[], name: string): number | null {
-  const named = heads.find((head) => head.name === name);
-  if (named) return named.synced_to;
-
-  let finalized: number | null = null;
-  for (const head of heads) {
-    if (head.window_start === undefined && head.synced_to !== null) {
-      finalized = Math.max(finalized ?? 0, head.synced_to);
-    }
-  }
-  if (finalized === null) return null;
-
-  let newest = finalized;
-  for (const head of heads) {
-    if (head.window_start === undefined || head.synced_to === null) continue;
-    if (head.window_start <= finalized + 1) newest = Math.max(newest, head.synced_to);
-  }
-  return newest;
 }
 
 /** Starts of the last `count` UTC days, oldest first, ending with today. */
