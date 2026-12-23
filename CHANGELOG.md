@@ -1,5 +1,28 @@
 # Changelog
 
+## [1.17.0](https://github.com/douvy/blob-flow/compare/v1.16.0...v1.17.0) (2026-12-23)
+
+
+### Features
+
+* **archive:** show completeness and clarify what the page measures ([#339](https://github.com/douvy/blob-flow/issues/339)) ([ce61aa9](https://github.com/douvy/blob-flow/commit/ce61aa9a95be1983556c6f2cca2f0a7643fa3dfe))
+
+
+### Bug Fixes
+
+* **archive:** read chain lag from the heads behind the live view ([#337](https://github.com/douvy/blob-flow/issues/337)) ([1919e55](https://github.com/douvy/blob-flow/commit/1919e55e2ea892bc355f373bffcb3ecb52132a43))
+
+
+### Dependencies
+
+* **deps-dev:** bump @testing-library/jest-dom from 7.0.1 to 8.0.0 ([#333](https://github.com/douvy/blob-flow/issues/333)) ([f8ed117](https://github.com/douvy/blob-flow/commit/f8ed117eea6da5b730a28f9c9a6854251c3250c4))
+* **deps-dev:** bump the vitest group with 2 updates ([#327](https://github.com/douvy/blob-flow/issues/327)) ([99a0ed9](https://github.com/douvy/blob-flow/commit/99a0ed9e81ba1fde48a5fc3fcfe3227c2fc54bc6))
+* **deps:** bump @radix-ui/react-select from 2.3.7 to 2.5.1 ([#329](https://github.com/douvy/blob-flow/issues/329)) ([972ae5e](https://github.com/douvy/blob-flow/commit/972ae5e641158b98dd130c0bd5f381baf53e7ad6))
+* **deps:** bump @tanstack/react-table from 9.2.4 to 9.3.1 ([#330](https://github.com/douvy/blob-flow/issues/330)) ([3d9b9bd](https://github.com/douvy/blob-flow/commit/3d9b9bd3c182bff0b9ddd1d9a5e123dfaaa9990a))
+* **deps:** bump lucide-react from 1.41.0 to 1.94.0 ([#328](https://github.com/douvy/blob-flow/issues/328)) ([2c77bd5](https://github.com/douvy/blob-flow/commit/2c77bd51a3f6b705b2e7d57e531e2a5b9c9de93a))
+* **deps:** bump next from 16.3.5 to 16.5.3 ([#331](https://github.com/douvy/blob-flow/issues/331)) ([b35341e](https://github.com/douvy/blob-flow/commit/b35341e759795e7fc831715d724f02d054e406d3))
+* **deps:** bump tailwind-merge from 3.7.0 to 3.7.3 ([#332](https://github.com/douvy/blob-flow/issues/332)) ([ee0a45e](https://github.com/douvy/blob-flow/commit/ee0a45ed748d9e9bc35714e190546386707a735f))
+
 ## [1.16.0](https://github.com/douvy/blob-flow/compare/v1.15.0...v1.16.0) (2026-12-23)
 
 
