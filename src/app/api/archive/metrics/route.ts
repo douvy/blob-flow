@@ -29,6 +29,12 @@ const HEALTH_TTL_MS = 60_000;
 const USAGE_TTL_MS = 5 * 60_000;
 const CLOUDFLARE_API = 'https://api.cloudflare.com/client/v4/graphql';
 
+/**
+ * "live" is a view the follower assembles from two heads and has no sync state
+ * of its own: finalized blobs come from one, newer ones from the other.
+ */
+const HEADS_BEHIND_VIEW: Record<string, string[]> = { live: ['all', 'unfinalized'] };
+
 /** Share one result, or one failure (as null), between callers for `ttl` milliseconds. */
 function cached<T>(ttl: number, label: string, load: () => Promise<T | null>) {
   let value: Promise<T | null> | null = null;
@@ -61,17 +67,22 @@ const loadSlotsBehind = cached(HEALTH_TTL_MS, 'sync state', async () => {
   const match = /^(.+)\/([^/]+)$/.exec((process.env.BLOB_ARCHIVE_URL || '').replace(/\/+$/, ''));
   if (!match) return null;
 
+  const [, origin, head] = match;
   const token = process.env.BLOB_ARCHIVE_TOKEN;
-  const { synced_to: syncedTo } = await getJson<{ synced_to: number | null }>(
-    `${match[1]}/bloar/v1/heads/${match[2]}/synced_to`,
-    token ? { headers: { Authorization: `Bearer ${token}` } } : undefined
+  const init = token ? { headers: { Authorization: `Bearer ${token}` } } : undefined;
+  const synced = await Promise.all(
+    (HEADS_BEHIND_VIEW[head] ?? [head]).map((name) =>
+      getJson<{ synced_to: number | null }>(`${origin}/bloar/v1/heads/${name}/synced_to`, init)
+    )
   );
+  // A head that covers nothing yet reports null.
+  const slots = synced.map((state) => state.synced_to).filter((slot) => slot !== null);
   const current = deriveBeaconSlot(
     new Date().toISOString(),
     process.env.BLOB_ARCHIVE_NETWORK || 'mainnet'
   );
-  if (typeof syncedTo !== 'number' || current === null) return null;
-  return Math.max(0, current - syncedTo);
+  if (slots.length === 0 || current === null) return null;
+  return Math.max(0, current - Math.max(...slots));
 });
 
 const loadUptime = cached(HEALTH_TTL_MS, 'uptime', async () => {
