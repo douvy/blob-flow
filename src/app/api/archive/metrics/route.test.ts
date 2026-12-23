@@ -38,19 +38,37 @@ describe('GET /api/archive/metrics', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it('measures lag from the synced slot of the configured head', async () => {
+  const currentSlot = () => Math.floor((Date.now() / 1000 - 1606824023) / 12);
+
+  it('measures lag for the live view from the newer of the heads behind it', async () => {
     vi.stubEnv('BLOB_ARCHIVE_URL', 'http://follower:8550/live/');
-    const current = Math.floor((Date.now() / 1000 - 1606824023) / 12);
-    fetchMock.mockImplementation(async () => Response.json({ synced_to: current - 4 }));
+    fetchMock.mockImplementation(async (url: string) => {
+      if (url === 'http://follower:8550/bloar/v1/heads/all/synced_to') {
+        return Response.json({ synced_to: currentSlot() - 90 });
+      }
+      if (url === 'http://follower:8550/bloar/v1/heads/unfinalized/synced_to') {
+        return Response.json({ synced_to: currentSlot() - 4 });
+      }
+      // The follower has no sync state for the view itself.
+      return new Response(null, { status: 404 });
+    });
 
     const { GET, body } = await getMetrics();
     expect(body.data.slotsBehind).toBe(4);
-    expect(fetchMock.mock.calls[0][0]).toBe(
-      'http://follower:8550/bloar/v1/heads/live/synced_to'
-    );
 
     await GET();
-    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it('asks for a physical head by its own name', async () => {
+    vi.stubEnv('BLOB_ARCHIVE_URL', 'http://follower:8550/all');
+    fetchMock.mockImplementation(async () => Response.json({ synced_to: currentSlot() - 90 }));
+
+    const { body } = await getMetrics();
+    expect(body.data.slotsBehind).toBe(90);
+    expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([
+      'http://follower:8550/bloar/v1/heads/all/synced_to',
+    ]);
   });
 
   it('keeps the other sources when one fails, without leaking the reason', async () => {
