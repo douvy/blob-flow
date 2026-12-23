@@ -84,6 +84,15 @@ PR titles must use Conventional Commit format: `type: subject` or `type(scope): 
 - `NEXT_PUBLIC_UMAMI_WEBSITE_ID`: Umami website id. Unset (the default) renders no tracker script, so development, tests, and unconfigured deployments collect nothing. Must be present at **build** time: Next inlines `NEXT_PUBLIC_` values into the client bundle, so a value supplied only at run time ships a bundle that never loads the tracker. The Dockerfile takes it as a build arg and the publish workflow passes the `UMAMI_WEBSITE_ID` repository variable
 - `UMAMI_URL`: Server-only base URL of the Umami instance (e.g. `http://umami:3000`). Read per request by the `/api/stats` proxy, so run-time only is fine here. Both this and the website id must be set for analytics to work; unset makes `/api/stats/script.js` 404 and leaves `window.umami` absent, which turns every `trackEvent` call into a no-op
 
+## Blob Archive
+
+`/archive` documents the public blob archive, mainly as a beacon URL for Arbitrum Nitro nodes. Two hosts serve the same bloar follower, and they are not interchangeable:
+
+- `https://blobs.blobflow.com` (`BLOB_ARCHIVE_BEACON_URL`) is the beacon API that nodes point at. It is an nginx cache proxy deployed from the homelab repo, not part of this app. Point only JSON clients at it: Cloudflare caches by URL and ignores `Accept`, so an `application/octet-stream` request can leave binary in the cache for a node that needs JSON
+- `/api/raw-blob` is this app's proxy, for raw binary downloads and for browser code (the beacon host sends no CORS headers)
+
+The snippets on the page live in `src/lib/archive.ts`. Run them against production after editing them.
+
 ## Analytics
 
 Self-hosted [Umami](https://umami.is), proxied through this app's own origin so no third-party analytics hostname appears in the page:

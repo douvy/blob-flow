@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { OG_CARD_DEFAULT_RANGE } from '@/lib/ogChartSeries';
 import {
+    archiveMetadata,
     blockMetadata,
     builderMetadata,
     buildersMetadata,
@@ -95,6 +96,12 @@ describe('pageMetadata stat share cards', () => {
     it('keeps the canonical URL free of the range, which is a view preference', () => {
         expect(homeMetadata('sepolia', '7d').alternates?.canonical).toBe('/sepolia');
         expect(homeMetadata(undefined, '7d').alternates?.canonical).toBe('/');
+    });
+});
+
+describe('archive page metadata', () => {
+    it('canonicalizes to the bare path, since only mainnet is archived', () => {
+        expect(archiveMetadata().alternates?.canonical).toBe('/archive');
     });
 });
 

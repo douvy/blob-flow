@@ -201,6 +201,17 @@ export const BLOB_ARCHIVE_SITE_URL = 'https://blobarchive.net';
 export const BLOAR_REPO_URL = 'https://github.com/blobarchive/bloar';
 
 /**
+ * Public beacon-API view of the archive, usable directly as a rollup node's
+ * beacon URL. It is a separate host from this app: it serves only the genesis,
+ * spec, and blobs routes, and sends no CORS headers, so browser code reads
+ * blobs through the same-origin /api/raw-blob proxy instead.
+ */
+export const BLOB_ARCHIVE_BEACON_URL = 'https://blobs.blobflow.com';
+
+/** First mainnet slot the archive covers: the Dencun fork, where blobs began. */
+export const BLOB_ARCHIVE_FIRST_SLOT = 8626176;
+
+/**
  * Public registry mapping blob-submitting addresses to entities. Unattributed
  * user pages link here so visitors can contribute an attribution.
  */

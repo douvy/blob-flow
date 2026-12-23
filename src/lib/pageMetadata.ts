@@ -289,6 +289,27 @@ export function flippeningMetadata(network?: string): Metadata {
   };
 }
 
+/**
+ * The archive holds mainnet blobs only, so every network's copy of the page
+ * says the same thing and they all canonicalize to the bare path.
+ */
+export function archiveMetadata(): Metadata {
+  const title = 'Ethereum Blob Archive & Arbitrum Nitro Beacon URL';
+  const description =
+    'Free archive of every Ethereum mainnet blob since Dencun. Point an Arbitrum Nitro node ' +
+    'at it to sync past the beacon chain’s blob expiry, or download raw blobs over HTTP.';
+  return {
+    title,
+    description,
+    alternates: canonical('/archive'),
+    // No card of its own, so it shares the dashboard's.
+    ...statCard('/api/og/home', `Live Ethereum blob analytics on ${SITE_NAME}`, {
+      title,
+      description,
+    }),
+  };
+}
+
 export function liveMetadata(network?: string): Metadata {
   const title = `TV Mode: Live Blob Market${networkTitleSuffix(network)}`;
   const description =
