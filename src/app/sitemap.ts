@@ -59,5 +59,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     })),
   );
 
+  // The archive only holds mainnet blobs, so only the bare URL is canonical.
+  entries.push({ url: `${SITE_URL}/archive`, changeFrequency: 'monthly', priority: 0.8 });
+
   return entries;
 }

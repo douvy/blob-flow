@@ -5,7 +5,7 @@ import Image from 'next/image';
 import Link from '@/components/NetworkLink';
 import ChartViewLink from '@/components/ChartViewLink';
 import { usePathname, useRouter } from 'next/navigation';
-import { ArrowLeftRight, Blocks, Clock3, Globe, Hammer, Home, Hourglass, Menu, RadioTower, Search, TrendingUp, Trophy, Tv, Users, type LucideIcon } from 'lucide-react';
+import { Archive, ArrowLeftRight, Blocks, Clock3, Globe, Hammer, Home, Hourglass, Menu, RadioTower, Search, TrendingUp, Trophy, Tv, Users, type LucideIcon } from 'lucide-react';
 import SearchModal from './SearchModal';
 import useSearchShortcut from '../hooks/useSearchShortcut';
 import useScrollLock from '../hooks/useScrollLock';
@@ -42,6 +42,7 @@ const NAV_LINKS: NavLink[] = [
   { href: '/builders', label: 'Builders', icon: Hammer, activePrefixes: ['/builders', '/builder'] },
   { href: '/records', label: 'Records', icon: Trophy, activePrefixes: ['/records'] },
   { href: '/flippening', label: 'Flippening', icon: ArrowLeftRight, activePrefixes: ['/flippening'] },
+  { href: '/archive', label: 'Archive', icon: Archive, activePrefixes: ['/archive'] },
 ];
 
 /**
