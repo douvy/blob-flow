@@ -81,6 +81,8 @@ PR titles must use Conventional Commit format: `type: subject` or `type(scope): 
 - `BLOB_ARCHIVE_URL`: Server-only base URL of a BlobArchive (bloar) follower's read API including the head prefix (e.g. `http://127.0.0.1:8550/live`). Enables the raw blob viewer; unset disables it (the proxy route returns 501)
 - `BLOB_ARCHIVE_NETWORK`: Network the follower archives, matched against the viewer's network param (default: `mainnet`)
 - `BLOB_ARCHIVE_TOKEN`: Optional bearer token sent by the proxy, for deployments that front the follower with an authenticating proxy
+- `ARCHIVE_STATUS_URL`: Server-only Gatus endpoint URL for the archive's uptime on `/archive` (e.g. `http://gatus/api/v1/endpoints/in-cluster_blob-archive`). Use a monitor that checks the follower directly: the public beacon host's genesis route is cached by Cloudflare for a day, so a check against it stays green through an outage
+- `CLOUDFLARE_ANALYTICS_TOKEN` and `CLOUDFLARE_ZONE_ID`: Server-only, read by `/api/archive/metrics` for request counts on the beacon host. The token needs only Account Analytics read. Unset hides the usage section
 - `NEXT_PUBLIC_UMAMI_WEBSITE_ID`: Umami website id. Unset (the default) renders no tracker script, so development, tests, and unconfigured deployments collect nothing. Must be present at **build** time: Next inlines `NEXT_PUBLIC_` values into the client bundle, so a value supplied only at run time ships a bundle that never loads the tracker. The Dockerfile takes it as a build arg and the publish workflow passes the `UMAMI_WEBSITE_ID` repository variable
 - `UMAMI_URL`: Server-only base URL of the Umami instance (e.g. `http://umami:3000`). Read per request by the `/api/stats` proxy, so run-time only is fine here. Both this and the website id must be set for analytics to work; unset makes `/api/stats/script.js` 404 and leaves `window.umami` absent, which turns every `trackEvent` call into a no-op
 
@@ -90,6 +92,8 @@ PR titles must use Conventional Commit format: `type: subject` or `type(scope): 
 
 - `https://blobs.blobflow.com` (`BLOB_ARCHIVE_BEACON_URL`) is the beacon API that nodes point at. It is an nginx cache proxy deployed from the homelab repo, not part of this app. Point only JSON clients at it: Cloudflare caches by URL and ignores `Accept`, so an `application/octet-stream` request can leave binary in the cache for a node that needs JSON
 - `/api/raw-blob` is this app's proxy, for raw binary downloads and for browser code (the beacon host sends no CORS headers)
+
+`/api/archive/metrics` gathers the page's health and usage figures. Its sources are independent: one that is unset or failing is null in the response, and results are cached in memory so page traffic never reaches them. Usage comes from Cloudflare rather than the nginx proxy because cached responses never reach the proxy.
 
 The snippets on the page live in `src/lib/archive.ts`. Run them against production after editing them.
 

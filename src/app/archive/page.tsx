@@ -1,5 +1,8 @@
 import type { Metadata } from 'next';
+import ArchiveGrowthChart from '@/components/ArchiveGrowthChart';
+import ArchiveHealth from '@/components/ArchiveHealth';
 import ArchiveStats from '@/components/ArchiveStats';
+import ArchiveUsage from '@/components/ArchiveUsage';
 import CodeBlock from '@/components/CodeBlock';
 import CopyButton from '@/components/CopyButton';
 import {
@@ -121,6 +124,35 @@ export default function ArchivePage() {
           commitment and rejects any blob that does not match the hash recorded onchain.
         </p>
       </section>
+
+      <section className="mt-12" aria-labelledby="growth">
+        <h2 id="growth" className={headingClass}>
+          Archive growth
+        </h2>
+        <p className={`${proseClass} mb-4 max-w-3xl`}>
+          Raw blob data since Dencun, by the network that posted it.
+        </p>
+        <ArchiveGrowthChart />
+      </section>
+
+      <section className="mt-12" aria-labelledby="health">
+        <h2 id="health" className={headingClass}>
+          Archive health
+        </h2>
+        <p className={`${proseClass} mb-4 max-w-3xl`}>
+          The archive is checked once a minute. Days are in UTC.
+        </p>
+        <ArchiveHealth />
+      </section>
+
+      <ArchiveUsage>
+        <h2 id="usage" className={`${headingClass} mt-12`}>
+          Service usage
+        </h2>
+        <p className={`${proseClass} mb-4 max-w-3xl`}>
+          Blob requests to the beacon URL over the last 7 days, estimated by Cloudflare.
+        </p>
+      </ArchiveUsage>
 
       <section className="mt-12" aria-labelledby="endpoints">
         <h2 id="endpoints" className={headingClass}>
