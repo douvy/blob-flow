@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.16.0](https://github.com/douvy/blob-flow/compare/v1.15.0...v1.16.0) (2026-12-23)
+
+
+### Features
+
+* add blob archive page with Arbitrum Nitro setup ([#334](https://github.com/douvy/blob-flow/issues/334)) ([5ce9a1f](https://github.com/douvy/blob-flow/commit/5ce9a1fdc95a08bada844bd23a55ffee91d63500))
+* **archive:** add growth, health and usage analytics ([#335](https://github.com/douvy/blob-flow/issues/335)) ([8929396](https://github.com/douvy/blob-flow/commit/8929396fcf7f6f85040951bf8bbe1a5f94c2e206))
+
+
+### Bug Fixes
+
+* **icons:** sync from blob-list v0.13.0 via working IPFS gateways ([#325](https://github.com/douvy/blob-flow/issues/325)) ([557d3ec](https://github.com/douvy/blob-flow/commit/557d3ec4e393a962126b7b1fe376c9be9f792a98))
+
 ## [1.15.0](https://github.com/douvy/blob-flow/compare/v1.14.1...v1.15.0) (2026-12-19)
 
 
