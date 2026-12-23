@@ -1,0 +1,51 @@
+name: Dependabot Auto-Merge
+
+# Turns on auto-merge for Dependabot patch and minor updates. GitHub then merges
+# each PR once the required checks on main pass. Major updates stay manual.
+#
+# Prerequisites:
+#   - "Allow auto-merge" is enabled in the repository settings.
+#   - main has required status checks, which are what auto-merge waits for.
+#   - DEPENDABOT_AUTO_MERGE_TOKEN exists as a Dependabot secret (not an Actions
+#     secret: runs triggered by Dependabot cannot read those).
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, reopened, synchronize]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  auto-merge:
+    name: Enable auto-merge
+    if: github.event.pull_request.user.login == 'dependabot[bot]' && github.actor == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: dependabot/fetch-metadata@v3
+        id: metadata
+
+      # Calls the API directly because `gh pr merge --auto` merges immediately
+      # when no required check is blocking. This mutation never merges by itself.
+      - name: Enable auto-merge for patch and minor updates
+        if: >-
+          steps.metadata.outputs.update-type == 'version-update:semver-patch' ||
+          steps.metadata.outputs.update-type == 'version-update:semver-minor'
+        env:
+          # A PAT is used so the merge triggers the workflows that run on main;
+          # merges made with the default GITHUB_TOKEN do not trigger them.
+          GH_TOKEN: ${{ secrets.DEPENDABOT_AUTO_MERGE_TOKEN }}
+          PR_ID: ${{ github.event.pull_request.node_id }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::DEPENDABOT_AUTO_MERGE_TOKEN is not set as a Dependabot secret"
+            exit 1
+          fi
+          gh api graphql -f prId="$PR_ID" -f query='
+            mutation($prId: ID!) {
+              enablePullRequestAutoMerge(input: {pullRequestId: $prId, mergeMethod: SQUASH}) {
+                pullRequest { number }
+              }
+            }'
