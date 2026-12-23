@@ -1719,3 +1719,28 @@ export interface BlobReplacementResponse {
   replacement_max_fee_per_blob_gas?: string;
   replacement_max_fee_per_blob_gas_gwei?: string;
 }
+
+/** Downtime recorded on one UTC day. */
+export interface ArchiveDayUptime {
+  /** YYYY-MM-DD, UTC. */
+  date: string;
+  /** Null when the monitor's history does not reach back this far. */
+  downSeconds: number | null;
+}
+
+/** Archive requests through the public beacon host on one UTC day. */
+export interface ArchiveDayUsage {
+  /** YYYY-MM-DD, UTC. The last day is still in progress. */
+  date: string;
+  requests: number;
+  bytes: number;
+  /** Requests answered by the CDN without reaching the archive. */
+  cachedRequests: number;
+}
+
+/** Each field is null when its source is not configured or did not answer. */
+export interface ArchiveMetrics {
+  slotsBehind: number | null;
+  uptime: { week: number; month: number; days: ArchiveDayUptime[] } | null;
+  usage: ArchiveDayUsage[] | null;
+}
