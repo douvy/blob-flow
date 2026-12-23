@@ -38,7 +38,7 @@ describe('ArchiveGrowthChart', () => {
     } as never);
     renderChart();
 
-    expect(await screen.findByText('14 GB archived so far.')).toBeInTheDocument();
+    expect(await screen.findByText('14 GB posted so far.')).toBeInTheDocument();
     expect(screen.getByText('Base')).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('button', { name: 'Per day' }));

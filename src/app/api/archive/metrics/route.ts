@@ -13,9 +13,11 @@
 
 import { BLOB_ARCHIVE_BEACON_URL } from '@/constants';
 import {
+  archiveSyncedTo,
   cloudflareUsageQuery,
   dailyDowntime,
   parseCloudflareUsage,
+  type ArchiveHead,
   type CloudflareGroup,
   type GatusEvent,
 } from '@/lib/archiveMetrics';
@@ -56,21 +58,22 @@ async function getJson<T>(url: string, init?: RequestInit): Promise<T> {
 }
 
 const loadSlotsBehind = cached(HEALTH_TTL_MS, 'sync state', async () => {
-  // BLOB_ARCHIVE_URL ends in the head being served; its sync state lives
-  // under the follower's own API at the same origin.
+  // BLOB_ARCHIVE_URL ends in the head being served. Sync state comes from the
+  // follower's list of heads, because a live view has no entry of its own.
   const match = /^(.+)\/([^/]+)$/.exec((process.env.BLOB_ARCHIVE_URL || '').replace(/\/+$/, ''));
   if (!match) return null;
 
   const token = process.env.BLOB_ARCHIVE_TOKEN;
-  const { synced_to: syncedTo } = await getJson<{ synced_to: number | null }>(
-    `${match[1]}/bloar/v1/heads/${match[2]}/synced_to`,
+  const { heads } = await getJson<{ heads: ArchiveHead[] }>(
+    `${match[1]}/bloar/v1/heads`,
     token ? { headers: { Authorization: `Bearer ${token}` } } : undefined
   );
+  const syncedTo = archiveSyncedTo(heads, match[2]);
   const current = deriveBeaconSlot(
     new Date().toISOString(),
     process.env.BLOB_ARCHIVE_NETWORK || 'mainnet'
   );
-  if (typeof syncedTo !== 'number' || current === null) return null;
+  if (syncedTo === null || current === null) return null;
   return Math.max(0, current - syncedTo);
 });
 

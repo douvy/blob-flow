@@ -1,3 +1,4 @@
+import { getArchiveAudit } from './archive';
 import { getBlockByNumber, getLatestBlocks, getBlobByTxHash, getBlobByVersionedHash } from './blocks';
 import { getBlobReplacements, getRawBlobs } from './blobs';
 import { search } from './search';
@@ -20,6 +21,7 @@ import { getBlobInclusion, getBlobTransaction } from './transactions';
 import { getTopUsers, getUserByAddress, getUserBlobs } from './users';
 
 export const api = {
+    getArchiveAudit,
     getLatestBlocks,
     getBlockByNumber,
     getBlobByTxHash,

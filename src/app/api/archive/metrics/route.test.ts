@@ -38,16 +38,21 @@ describe('GET /api/archive/metrics', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it('measures lag from the synced slot of the configured head', async () => {
+  it('measures lag for a live view, which has no head of its own', async () => {
     vi.stubEnv('BLOB_ARCHIVE_URL', 'http://follower:8550/live/');
     const current = Math.floor((Date.now() / 1000 - 1606824023) / 12);
-    fetchMock.mockImplementation(async () => Response.json({ synced_to: current - 4 }));
+    fetchMock.mockImplementation(async () => 
+      Response.json({
+        heads: [
+          { name: 'all', synced_to: current - 70 },
+          { name: 'unfinalized', synced_to: current - 4, window_start: current - 100 },
+        ],
+      })
+    );
 
     const { GET, body } = await getMetrics();
     expect(body.data.slotsBehind).toBe(4);
-    expect(fetchMock.mock.calls[0][0]).toBe(
-      'http://follower:8550/bloar/v1/heads/live/synced_to'
-    );
+    expect(fetchMock.mock.calls[0][0]).toBe('http://follower:8550/bloar/v1/heads');
 
     await GET();
     expect(fetchMock).toHaveBeenCalledTimes(1);

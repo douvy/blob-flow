@@ -95,6 +95,8 @@ PR titles must use Conventional Commit format: `type: subject` or `type(scope): 
 
 `/api/archive/metrics` gathers the page's health and usage figures. Its sources are independent: one that is unset or failing is null in the response, and results are cached in memory so page traffic never reaches them. Usage comes from Cloudflare rather than the nginx proxy because cached responses never reach the proxy.
 
+The completeness section reads `GET /archive/audit` from the indexer, which looks every indexed blob up in the archive when its `indexer.archive_audit_url` is set. The "Recent blobs" card is a separate one-blob freshness check and says nothing about gaps.
+
 The snippets on the page live in `src/lib/archive.ts`. Run them against production after editing them.
 
 ## Analytics

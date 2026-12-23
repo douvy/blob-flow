@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
+import ArchiveCompleteness from '@/components/ArchiveCompleteness';
 import ArchiveGrowthChart from '@/components/ArchiveGrowthChart';
 import ArchiveHealth from '@/components/ArchiveHealth';
+import ArchiveNetworkNotice from '@/components/ArchiveNetworkNotice';
 import ArchiveStats from '@/components/ArchiveStats';
 import ArchiveUsage from '@/components/ArchiveUsage';
 import CodeBlock from '@/components/CodeBlock';
@@ -80,7 +82,12 @@ export default function ArchivePage() {
   return (
     <div className="container mx-auto max-w-5xl px-4 py-8">
       <header className="mb-6">
-        <h1 className="mb-2 text-3xl font-windsor-bold text-white">Blob Archive</h1>
+        <div className="mb-2 flex flex-wrap items-center gap-3">
+          <h1 className="text-3xl font-windsor-bold text-white">Blob Archive</h1>
+          <span className="rounded-full border border-dividerBlue bg-darkBlue px-3 py-1 text-xs text-white">
+            Ethereum mainnet only
+          </span>
+        </div>
         <p className="max-w-3xl text-sm leading-6 text-bodyText">
           Beacon nodes delete blobs after about 18 days. We keep every Ethereum mainnet blob
           since Dencun and serve them over the standard beacon API, so an Arbitrum node can sync
@@ -88,7 +95,13 @@ export default function ArchivePage() {
         </p>
       </header>
 
+      <ArchiveNetworkNotice />
+
       <ArchiveStats />
+      <p className={`${proseClass} mt-3 max-w-3xl`}>
+        &ldquo;Recent blobs&rdquo; checks one blob from about ten minutes ago. The onchain totals
+        come from our indexer, not the archive.
+      </p>
 
       <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-dividerBlue bg-darkBlue p-4">
         <div className="min-w-0">
@@ -125,22 +138,34 @@ export default function ArchivePage() {
         </p>
       </section>
 
+      <section className="mt-12" aria-labelledby="completeness">
+        <h2 id="completeness" className={headingClass}>
+          Completeness
+        </h2>
+        <p className={`${proseClass} mb-4 max-w-3xl`}>
+          We look up every mainnet blob from our index in the archive&apos;s own index, oldest
+          first. This finds blobs the archive never recorded. It does not download each blob.
+        </p>
+        <ArchiveCompleteness />
+      </section>
+
       <section className="mt-12" aria-labelledby="growth">
         <h2 id="growth" className={headingClass}>
           Archive growth
         </h2>
         <p className={`${proseClass} mb-4 max-w-3xl`}>
-          Raw blob data since Dencun, by the network that posted it.
+          Raw blob data since Dencun, by the L2 or app that posted it.
         </p>
         <ArchiveGrowthChart />
       </section>
 
       <section className="mt-12" aria-labelledby="health">
         <h2 id="health" className={headingClass}>
-          Archive health
+          Server uptime and sync
         </h2>
         <p className={`${proseClass} mb-4 max-w-3xl`}>
-          The archive is checked once a minute. Days are in UTC.
+          Once a minute, we check that the archive server is ready to answer requests. Days are
+          in UTC.
         </p>
         <ArchiveHealth />
       </section>

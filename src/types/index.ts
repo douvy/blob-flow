@@ -1738,6 +1738,18 @@ export interface ArchiveDayUsage {
   cachedRequests: number;
 }
 
+/** Indexed blobs compared with the blob archive, from GET /archive/audit. */
+export interface ArchiveAudit {
+  total_blobs: number;
+  /** Blobs looked up in the archive so far, oldest first. */
+  checked_blobs: number;
+  /** Blobs indexed without a versioned hash, which cannot be looked up. */
+  unverifiable_blobs: number;
+  missing_blobs: number;
+  missing: { block_number: number; slot: number; versioned_hash: string }[];
+  updated_at: string;
+}
+
 /** Each field is null when its source is not configured or did not answer. */
 export interface ArchiveMetrics {
   slotsBehind: number | null;

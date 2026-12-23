@@ -85,7 +85,7 @@ export default function ArchiveGrowthChart() {
 
   const summary = latest
     ? mode === 'total'
-      ? `${formatDataVolume(latest.total)} archived so far.`
+      ? `${formatDataVolume(latest.total)} posted so far.`
       : `${formatDataVolume(latest.total)} added per day over the last full week.` +
         (growth?.busiestDay
           ? ` The busiest day was ${DAY_FORMAT.format(new Date(growth.busiestDay.date))}, with ${formatDataVolume(growth.busiestDay.bytes)}.`
