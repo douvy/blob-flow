@@ -1,0 +1,47 @@
+name: Dependabot Auto-Merge
+
+# Turns on auto-merge for Dependabot patch and minor updates. GitHub then merges
+# each PR once the required checks on main pass. Major updates stay manual.
+#
+# Prerequisites:
+#   - "Allow auto-merge" is enabled in the repository settings.
+#   - main has required status checks, which are what auto-merge waits for.
+#
+# Merges made with GITHUB_TOKEN do not trigger the workflows that run on pushes
+# to main. Release Please and the dev Docker publish pick these updates up on
+# the next push made by a person.
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, reopened, synchronize]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  auto-merge:
+    name: Enable auto-merge
+    if: github.event.pull_request.user.login == 'dependabot[bot]' && github.actor == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: dependabot/fetch-metadata@v3
+        id: metadata
+
+      # Calls the API directly because `gh pr merge --auto` merges immediately
+      # when no required check is blocking. This mutation never merges by itself.
+      - name: Enable auto-merge for patch and minor updates
+        if: >-
+          steps.metadata.outputs.update-type == 'version-update:semver-patch' ||
+          steps.metadata.outputs.update-type == 'version-update:semver-minor'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_ID: ${{ github.event.pull_request.node_id }}
+        run: |
+          gh api graphql -f prId="$PR_ID" -f query='
+            mutation($prId: ID!) {
+              enablePullRequestAutoMerge(input: {pullRequestId: $prId, mergeMethod: SQUASH}) {
+                pullRequest { number }
+              }
+            }'
